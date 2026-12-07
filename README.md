@@ -1,121 +1,166 @@
-# README
-
-
-recipe-io
-
-AI slop for the busy-busy life, in a lot of topics towards VPL and units of work. 
-
-## CORE
-
-The core is based in the Maxwell daemon paradox in combination with physics, financial engineering,  information theory, and 
-the most important one; basic common sense. Try it out with your Agents.  
-
-[Entropy Engine](https://luhub.github.io/recipe-io/eef.html)
-
-[Entropy Engine Framework](https://luhub.github.io/recipe-io/eem.html)
-
-
-## PROJECTS
-
-More on the go! 
-
 # RECIPE-IO
 
-Because you cant design high level abstractions if you don't eat first... 
+**AI slop for all. Small tools, open experiments, and systems thinking.**
 
-[Check me](https://luhub.github.io/recipe-io/in.html)
+Live hub: **https://luhub.github.io/recipe-io/in.html**  
+Repository: **https://github.com/luHub/recipe-io**
 
-### Have you ever! 
+Recipe-IO started from a simple premise:
 
-### Food instructions and more for the busy-busy life
+> You can't design high-level abstractions if you don't eat first.
 
-Have you ever buried your face in your hands in the middle of the supermarket wondering why are you there, what life decisions took you to this estrange place, to buy food, food that you like, food that you don't like, and food you just don't give a f#ck. The primitive man used to hunt the food, to chase the food, to take only what is needed, and bring it back as trophy of glory. Modern men just go to the supermarket as the edge point of a global supply chain. The primitive man, used to know the ways to hunt, the modern man got lost in the supermarket which is mostly saturated with useless crap and sugary fashion, and electrolytes... Grandmothers could store 30 days recipes in their brains, in the daemonic 
-sense of total connection with food... while the latest generations cannot remember a 10 items food list and the energy electrolytic wall shelf is growing as a reminder that Idiocracy is closer than what we expect. But not everything is lost yet, we can get back on track with the "recipe-io" or "recipio" to help you... 
+It has grown into a collection of lightweight browser tools, practical experiments, and ideas around software engineering, computation, and decision-making.
 
+The common direction is pragmatic: build useful things, reduce unnecessary friction, and keep the distance between an idea and a working experiment short.
 
-### recipe-io (should be read as "recipe input output")
+---
 
-The ultimate food recipe interface to make your life easier. You load your recipes and it shows the instructions but also if you select more than one recipe you generate a global list of all the ingredients you need.
+## Start here
 
-#### recipe-io
+| Entry point | Description |
+|---|---|
+| [System Hub](https://luhub.github.io/recipe-io/in.html) | Landing page for the tools and experiments |
+| [Main Interface](https://luhub.github.io/recipe-io/main.html) | Main visual interface |
+| [The Art of Software Engineering](https://luhub.github.io/recipe-io/ase.html) | Software engineering as a creative craft |
+| [Entropy Engine](https://luhub.github.io/recipe-io/eef.html) | Decision-oriented framework |
+| [Entropy Engine Framework](https://luhub.github.io/recipe-io/eem.html) | Framework and principles |
+| [VPL repository](https://github.com/luHub/VPL) | Vector Programming Language research |
 
-Recipe-io is a cutting edge code that runs locally on your phone or PC. Just download and open a browser
+## Project areas
 
-- recipe.html
-- recipe.json
+### 1. Everyday tools
 
-#### recipe.json
+Small browser-based utilities intended to make recurring work easier.
 
-Is a file of recipes in json format. you can modify it and bring your own recipes (BYOR) l. 
+| Project | Purpose |
+|---|---|
+| [Multi-List Terminal](https://luhub.github.io/recipe-io/multi-todo-list-v3.html) | Multiple task and grocery lists |
+| [Todo Terminal](https://luhub.github.io/recipe-io/todo-terminal.html) | Command-style task management |
+| [Planner](https://luhub.github.io/recipe-io/plan.html) | Planning |
+| [Redo-IO](https://luhub.github.io/recipe-io/redo-io.html) | Recurring tasks and reset intervals |
+| [Track](https://luhub.github.io/recipe-io/track.html) | Counters and recurring goals |
+| [Links Terminal](https://luhub.github.io/recipe-io/links-terminal.html) | Terminal-style link management |
+| [My URLs](https://luhub.github.io/recipe-io/my-urls.html) | Saved URLs |
+| [Visor](https://luhub.github.io/recipe-io/visor.html) | Experimental AR-style navigator |
 
+### 2. Workshop and experiments
 
-#### Contribute 
+| Project | Purpose |
+|---|---|
+| [The Art of Software Engineering](https://luhub.github.io/recipe-io/ase.html) | Engineering as a creative practice |
+| [Mini Web Editor](https://luhub.github.io/recipe-io/coder.html) | Local HTML/CSS/JavaScript experiments |
+| [Buzzword Counter](https://luhub.github.io/recipe-io/buzzy.html) | Text analysis for recurring buzzwords |
 
-Create a MR with more recipes and we do a bigger list. 
+### 3. Systems and computation
 
-#### Explore
+- **Entropy Engine** — a framework for making justified progress while controlling unnecessary complexity, cost, and risk.
+- **VPL (Vector Programming Language)** — an experimental representation of computation using vector-oriented concepts and transformations.
 
-Put the code to any LLM, or do it your self, and start your spin-offs but don't forget to share or comment.
+These are evolving research directions rather than claims of finished products.
 
-#### LLM tips
+---
 
-- Plain JS
-- No Dependencies
-- Basic Accessibility
-- Basic CCS
-- If you are new, go for the theory of what a good UI should look like.
-- use the eem.html file
+## Entropy Engine
 
-#### How to Add New Recipes via Pull Request
+The central idea is:
 
-1. **Fork the Repository**: Click on the `Fork` button at the top right corner of the repository page to create a personal copy of the repository.
+> **Do not maximize order. Maximize justified progress under explicit constraints.**
 
-2. **Clone Your Fork**: Use the following command to clone your forked repository to your local machine:
-   
-   ```bash
-   git clone https://github.com/your-username/recipe-io.git
-   cd recipe-io
-   ```
+Information, structure, planning, automation, and verification are means to an end. They do not have inherent value simply because they can be expanded or optimized.
 
-3. **Create a New Branch**: Before making changes, create a new branch:
-   
-   ```bash
-   git checkout -b add-recipe-name
-   ```
+The engine aims to:
 
-4. **Edit the `recipes.json` File**: Open the `recipes.json` file in your preferred text editor and add your new recipe following the JSON format below:
+1. Define a target, constraints, and acceptance criteria.
+2. Observe the relevant state and available evidence.
+3. Identify uncertainty that could change the next decision.
+4. Select an action whose expected value justifies its cost and risk.
+5. Make the smallest adequate change.
+6. Verify the result.
+7. Stop, iterate, or escalate based on evidence.
 
-   ```json
-   {
-     "title": "Recipe Name",
-     "time": "30–40 min",
-     "servings": "2",
-     "ingredients": [
-       "ingredient 1 with quantity",
-       "ingredient 2 with quantity",
-       "ingredient 3 with quantity"
-     ],
-     "instructions": [
-       "Step 1 description",
-       "Step 2 description",
-       "Step 3 description"
-     ]
-   }
-   ```
+It is influenced by systems thinking, information theory, physics, financial engineering, and the Maxwell's demon thought experiment. The framework is pragmatic: uncertainty is not automatically a defect, more order is not automatically progress, and stopping is a valid outcome.
 
-5. **Commit Your Changes**: After editing, save your changes and commit them:
-   
-   ```bash
-   git add recipes.json
-   git commit -m "Add new recipe: Recipe Name"
-   ```
+Read the [Entropy Engine](https://luhub.github.io/recipe-io/eef.html) and [Entropy Engine Framework](https://luhub.github.io/recipe-io/eem.html).
 
-6. **Push Your Changes**: Push the changes back to your fork:
-   
-   ```bash
-   git push origin add-recipe-name
-   ```
+---
 
-7. **Create a Pull Request**: Go to the original repository on GitHub and click on the `Pull Requests` tab. Click on `New Pull Request` and select your branch. Fill out the necessary details and submit the pull request.
+## Design and development philosophy
 
-Thank you for contributing!
+The projects generally favour:
+
+- Plain HTML, CSS, and JavaScript.
+- No dependencies unless a dependency has a clear justification.
+- Single-file applications where practical.
+- Mobile-friendly layouts.
+- Basic accessibility and keyboard support.
+- Local-first behaviour where practical, using browser storage when appropriate.
+- Small, understandable components over unnecessary architecture.
+- Experiments that can be inspected, modified, and reused.
+
+These are design preferences, not absolute restrictions. A project may use a different approach when its requirements justify it.
+
+### Working with AI tools
+
+AI can help explore, implement, test, and explain ideas. It should not replace judgement or turn activity into an objective.
+
+Useful working constraints:
+
+- State the target and acceptance criteria first.
+- Inspect existing behaviour before changing it.
+- Preserve working functionality unless a change is required.
+- Prefer the smallest adequate implementation.
+- Identify assumptions and unverified behaviour.
+- Test important paths and report what was actually tested.
+- Avoid adding abstractions, dependencies, or process without a concrete reason.
+
+---
+
+## Run locally
+
+Most tools are static browser applications. For a basic page, download or clone the repository and open the relevant `.html` file in a browser.
+
+```bash
+git clone https://github.com/luHub/recipe-io.git
+cd recipe-io
+```
+
+Open `in.html` or another project HTML file.
+
+Some browser features may require a local HTTP server rather than opening a file directly. GitHub Pages provides the published versions at:
+
+**https://luhub.github.io/recipe-io/**
+
+Many tools store data in browser storage. That data is local to the browser and device unless a particular tool explicitly implements another form of sharing or synchronisation. Clearing browser data may remove locally stored application data.
+
+---
+
+## Contributing and experimenting
+
+Ideas, improvements, bug reports, and useful spin-offs are welcome.
+
+1. Fork the repository.
+2. Create a branch for your change.
+3. Make a focused change.
+4. Test the relevant behaviour in a browser, including a narrow/mobile viewport when applicable.
+5. Describe what changed and what you tested.
+6. Open a pull request.
+
+Example:
+
+```bash
+git checkout -b improve-project-hub
+```
+
+For new tools, prefer a clear purpose, a small working implementation, and documentation that explains limitations as well as capabilities.
+
+You can also explore the code, adapt it, or use an LLM as a development assistant. Share useful improvements and experiments so others can build on them.
+
+---
+
+## Repository
+
+- GitHub: https://github.com/luHub/recipe-io
+- GitHub Pages: https://luhub.github.io/recipe-io/
+- License: [GPL-3.0](LICENSE)
+
+**Build what is useful. Keep what works. Remove what doesn't earn its place.**
