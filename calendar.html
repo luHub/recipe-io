@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050507">
+<title>Calendar Terminal</title>
+<style>
+:root{
+  --bg:#050507;--panel:#0c1220;--panel2:#0f1830;--text:#eaeaf2;
+  --muted:#666;--accent:#00aaff;--green:#00ff99;--yellow:#ffcc00;
+  --danger:#ff5577;--border:rgba(0,170,255,.25);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,textarea,select{font-family:inherit}
+.container{width:100%;max-width:1000px;margin:auto;padding:10px;display:flex;flex-direction:column;gap:10px}
+.card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--border);border-radius:14px;padding:14px}
+.header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{margin:0;font-size:18px;color:var(--accent);font-family:monospace}
+.header-status,.p2p-status{font:11px monospace;color:var(--muted)}
+.terminal{background:#000;border:1px solid var(--accent);border-radius:10px;padding:10px;font-family:monospace}
+.terminal-title{color:#777;font-size:11px;margin-bottom:8px}.terminal-title span{color:var(--accent)}
+.command-line{display:flex;align-items:flex-start;gap:7px}.prompt{color:var(--accent);font-size:16px;padding-top:10px}
+#commandInput{flex:1;min-width:0;background:transparent;border:0;outline:0;resize:vertical;color:var(--green);font:16px monospace;padding:10px 0}
+#commandInput::placeholder{color:#444}
+.log{margin-top:8px;max-height:105px;overflow:auto;border-top:1px solid #111;padding-top:7px;color:#777;font:11px monospace}
+.log-line{padding:2px 0;overflow-wrap:anywhere}
+.command-help{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.command-help span{padding:4px 6px;border:1px solid #182333;border-radius:5px;color:#555;font:10px monospace}
+.section-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.section-title{color:#aaa;font:13px monospace}.count{color:var(--green)}
+.toolbar{display:flex;flex-wrap:wrap;gap:7px}
+.action-button{border:1px solid #244;background:#09111d;color:#aaa;border-radius:7px;padding:8px 12px;cursor:pointer;font:12px monospace}
+.action-button:hover{border-color:var(--accent);color:white}
+input,textarea,select{background:#05080e;border:1px solid #1d3045;border-radius:7px;color:var(--green);outline:none;padding:9px;font:13px monospace;min-width:0}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+input::placeholder,textarea::placeholder{color:#444}
+.calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.month-label{font:16px monospace;color:var(--accent);text-align:center;flex:1}
+.weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.weekday{text-align:center;color:#555;font:10px monospace;padding:5px 0}
+.day{min-height:83px;background:#080d17;border:1px solid #172438;border-radius:7px;padding:6px;cursor:pointer;overflow:hidden}
+.day:hover{border-color:#345}.day.outside{opacity:.35}.day.selected{border-color:var(--accent);box-shadow:0 0 10px rgba(0,170,255,.08)}
+.day.today .day-number{color:var(--green)}
+.day-number{font:12px monospace;color:#aaa;display:flex;justify-content:space-between}
+.day-events{display:flex;flex-direction:column;gap:3px;margin-top:6px}
+.day-event{font:10px monospace;color:#9bbbd0;background:rgba(0,170,255,.10);border-left:2px solid var(--accent);padding:3px 4px;border-radius:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day-event.done{opacity:.35;text-decoration:line-through}
+.more-events{font:9px monospace;color:#666}
+.event-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.event-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.event-form .full{grid-column:1/-1}
+.event-form label{display:flex;flex-direction:column;gap:5px;color:#777;font:10px monospace}
+.event-form textarea{min-height:65px;resize:vertical}
+.event-list{display:flex;flex-direction:column;gap:7px}
+.event-card{background:#080d17;border:1px solid #172438;border-radius:8px;padding:9px}
+.event-card.done{opacity:.5}
+.event-top{display:flex;align-items:flex-start;gap:8px}
+.event-time{color:var(--accent);font:11px monospace;min-width:78px}
+.event-main{flex:1;min-width:0}
+.event-name{color:#ddd;font:13px monospace;overflow-wrap:anywhere}
+.event-meta{color:#666;font:10px monospace;margin-top:4px;overflow-wrap:anywhere}
+.event-description{color:#888;font:11px/1.5 monospace;margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere}
+.event-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.event-actions button{border:1px solid #172438;background:#080d17;color:#666;border-radius:5px;padding:5px 7px;font:10px monospace;cursor:pointer}
+.event-actions button:hover{color:#ddd;border-color:#345}
+.event-actions .delete:hover{color:var(--danger);border-color:var(--danger)}
+.empty{padding:20px 8px;text-align:center;color:#444;font:11px monospace}
+.output{background:#000;border:1px solid var(--accent);border-radius:10px;padding:12px;white-space:pre-wrap;font:12px monospace;color:#aaa;max-height:220px;overflow:auto}
+.export-actions{display:flex;gap:7px;margin-top:8px}.export-actions button{flex:1}
+.file-input{display:none}
+.status-note{color:#555;font:10px/1.5 monospace;margin-top:8px}
+@media(max-width:650px){
+ .container{padding:8px}.card{padding:11px}h1{font-size:16px}
+ .day{min-height:65px;padding:4px}.day-event{font-size:9px;padding:2px}
+ .event-layout{grid-template-columns:1fr}.event-form{grid-template-columns:1fr 1fr}
+ .weekday{font-size:9px}.calendar-grid{gap:3px}.day-number{font-size:10px}
+ .action-button{padding:8px 9px}
+}
+@media(max-width:380px){.day{min-height:55px}.day-event{font-size:8px}.event-form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card"><div class="header"><h1>CALENDAR TERMINAL</h1><div class="header-status">LOCAL / OFFLINE</div></div></div>
+
+  <div class="card">
+    <div class="terminal">
+      <div class="terminal-title"><span>&gt;</span> COMMAND TERMINAL</div>
+      <div class="command-line"><span class="prompt">&gt;</span><textarea id="commandInput" rows="1" placeholder="add 2026-12-10 14:00 Meeting"></textarea></div>
+      <div id="log" class="log"></div>
+      <div class="command-help">
+        <span>add DATE TIME TITLE</span><span>today</span><span>day DATE</span>
+        <span>month YYYY-MM</span><span>search TEXT</span><span>done N</span>
+        <span>delete N</span><span>events</span><span>help</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-header"><div class="section-title">CALENDAR <span class="count" id="monthCount"></span></div><div class="header-status" id="todayLabel"></div></div>
+    <div class="calendar-toolbar">
+      <button class="action-button" id="prevMonth">◀</button>
+      <div class="month-label" id="monthLabel"></div>
+      <button class="action-button" id="nextMonth">▶</button>
+      <button class="action-button" id="todayButton">TODAY</button>
+    </div>
+    <div class="weekdays"><div class="weekday">MON</div><div class="weekday">TUE</div><div class="weekday">WED</div><div class="weekday">THU</div><div class="weekday">FRI</div><div class="weekday">SAT</div><div class="weekday">SUN</div></div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-header"><div class="section-title">EVENTS — <span class="count" id="selectedDateLabel"></span></div><div class="header-status" id="dayCount"></div></div>
+    <div class="event-layout">
+      <div>
+        <div class="section-title" style="margin-bottom:8px">EVENT EDITOR</div>
+        <form id="eventForm" class="event-form">
+          <label class="full">TITLE<input id="eventTitle" maxlength="160" required placeholder="Event title"></label>
+          <label>DATE<input id="eventDate" type="date" required></label>
+          <label>START TIME<input id="eventTime" type="time"></label>
+          <label>END TIME<input id="eventEndTime" type="time"></label>
+          <label>CATEGORY<select id="eventCategory"><option>Personal</option><option>Work</option><option>Family</option><option>Appointment</option><option>Reminder</option><option>Other</option></select></label>
+          <label class="full">LOCATION<input id="eventLocation" maxlength="200" placeholder="Optional location"></label>
+          <label class="full">DESCRIPTION<textarea id="eventDescription" maxlength="3000" placeholder="Notes..."></textarea></label>
+          <div class="toolbar full"><button class="action-button" type="submit" id="saveEventButton">+ SAVE EVENT</button><button class="action-button" type="button" id="cancelEditButton" hidden>CANCEL EDIT</button></div>
+        </form>
+        <div class="status-note">Events are stored in this browser using localStorage. No account or external service is used.</div>
+      </div>
+      <div>
+        <div class="section-title" style="margin-bottom:8px">SELECTED DAY</div>
+        <div class="event-list" id="eventList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-header"><div class="section-title">DATA / BACKUP</div><div class="header-status" id="storageStatus">LOCAL STORAGE</div></div>
+    <div class="toolbar">
+      <button class="action-button" id="importButton">IMPORT JSON</button>
+      <button class="action-button" id="exportJsonButton">EXPORT JSON</button>
+      <button class="action-button" id="exportIcsButton">EXPORT ICS</button>
+      <button class="action-button" id="exportTxtButton">EXPORT TXT</button>
+      <button class="action-button" id="clearAllButton">CLEAR ALL</button>
+      <input class="file-input" id="importFile" type="file" accept=".json,application/json">
+    </div>
+    <div class="status-note">JSON backup preserves all event fields and IDs. ICS export can be imported into many calendar applications. Import merges events and avoids duplicate IDs.</div>
+    <div class="output" id="output" style="margin-top:10px"></div>
+    <div class="export-actions"><button class="action-button" id="copyButton">COPY AGENDA</button><button class="action-button" id="downloadBackupButton">DOWNLOAD BACKUP</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   CALENDAR TERMINAL — single-file, dependency-free app
+   Storage key: calendar_events_terminal_v1
+   ========================================================= */
+const STORAGE_KEY = "calendar_events_terminal_v1";
+let events = [];
+let selectedDate = dateKey(new Date());
+let viewDate = new Date();
+let editingId = null;
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+function dateKey(date){
+  return date.getFullYear()+"-"+pad(date.getMonth()+1)+"-"+pad(date.getDate());
+}
+function parseDate(value){
+  const [y,m,d] = String(value).split("-").map(Number);
+  const date = new Date(y, m-1, d, 12, 0, 0);
+  return Number.isNaN(date.getTime()) ? new Date() : date;
+}
+function makeId(){
+  return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() :
+    "evt-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
+}
+function log(message){
+  const line = document.createElement("div");
+  line.className = "log-line";
+  line.textContent = "> "+message;
+  $("log").appendChild(line);
+  $("log").scrollTop = $("log").scrollHeight;
+}
+function normalizeEvent(raw){
+  if(!raw || typeof raw !== "object") return null;
+  const title = typeof raw.title === "string" ? raw.title.trim().slice(0,160) : "";
+  const date = typeof raw.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.date) ? raw.date : "";
+  if(!title || !date) return null;
+  return {
+    id: typeof raw.id === "string" && raw.id ? raw.id : makeId(),
+    title, date,
+    time: typeof raw.time === "string" ? raw.time.slice(0,5) : "",
+    endTime: typeof raw.endTime === "string" ? raw.endTime.slice(0,5) : "",
+    category: typeof raw.category === "string" ? raw.category.slice(0,40) : "Other",
+    location: typeof raw.location === "string" ? raw.location.slice(0,200) : "",
+    description: typeof raw.description === "string" ? raw.description.slice(0,3000) : "",
+    done: !!raw.done,
+    createdAt: typeof raw.createdAt === "string" ? raw.createdAt : new Date().toISOString(),
+    updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : new Date().toISOString()
+  };
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      const source = Array.isArray(parsed) ? parsed : parsed.events;
+      if(Array.isArray(source)) events = source.map(normalizeEvent).filter(Boolean);
+    }
+  }catch(error){ log("Could not read saved data: "+error.message); events=[]; }
+  render();
+}
+function save(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({version:1,events}));
+    $("storageStatus").textContent = "SAVED LOCALLY";
+  }catch(error){
+    $("storageStatus").textContent = "SAVE ERROR";
+    log("Storage error: "+error.message);
+  }
+  render();
+}
+function sorted(list){
+  return [...list].sort((a,b)=>(a.date+" "+(a.time||"99:99")).localeCompare(b.date+" "+(b.time||"99:99")) || a.title.localeCompare(b.title));
+}
+function eventsOn(date){ return sorted(events.filter(event=>event.date===date)); }
+function render(){
+  renderCalendar();
+  renderDay();
+  renderOutput();
+  $("todayLabel").textContent = "TODAY "+selectedDate;
+}
+function renderCalendar(){
+  const year=viewDate.getFullYear(), month=viewDate.getMonth();
+  $("monthLabel").textContent = viewDate.toLocaleDateString(undefined,{month:"long",year:"numeric"}).toUpperCase();
+  const first=new Date(year,month,1);
+  const offset=(first.getDay()+6)%7;
+  const start=new Date(year,month,1-offset);
+  const grid=$("calendarGrid"); grid.replaceChildren();
+  let monthEvents=0;
+  for(let i=0;i<42;i++){
+    const day=new Date(start); day.setDate(start.getDate()+i);
+    const key=dateKey(day), dayEvents=eventsOn(key);
+    if(day.getMonth()===month) monthEvents+=dayEvents.length;
+    const cell=document.createElement("div");
+    cell.className="day";
+    if(day.getMonth()!==month) cell.classList.add("outside");
+    if(key===selectedDate) cell.classList.add("selected");
+    if(key===dateKey(new Date())) cell.classList.add("today");
+    const number=document.createElement("div"); number.className="day-number";
+    const n=document.createElement("span"); n.textContent=day.getDate();
+    const count=document.createElement("span"); count.textContent=dayEvents.length?dayEvents.length:"";
+    number.append(n,count); cell.appendChild(number);
+    const eventBox=document.createElement("div"); eventBox.className="day-events";
+    dayEvents.slice(0,3).forEach(event=>{
+      const tag=document.createElement("div"); tag.className="day-event"+(event.done?" done":"");
+      tag.textContent=(event.time?event.time+" ":"")+event.title; tag.title=event.title; eventBox.appendChild(tag);
+    });
+    if(dayEvents.length>3){const more=document.createElement("div");more.className="more-events";more.textContent="+"+(dayEvents.length-3)+" MORE";eventBox.appendChild(more);}
+    cell.appendChild(eventBox);
+    cell.addEventListener("click",()=>{selectedDate=key; if(day.getMonth()!==viewDate.getMonth()) viewDate=new Date(day.getFullYear(),day.getMonth(),1); resetForm();render();});
+    grid.appendChild(cell);
+  }
+  $("monthCount").textContent="("+monthEvents+" EVENTS)";
+}
+function renderDay(){
+  $("selectedDateLabel").textContent=parseDate(selectedDate).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"}).toUpperCase();
+  const list=eventsOn(selectedDate), box=$("eventList"); box.replaceChildren();
+  $("dayCount").textContent=list.length+" EVENT"+(list.length===1?"":"S");
+  if(!list.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="NO EVENTS FOR THIS DAY";box.appendChild(empty);return;}
+  list.forEach(event=>{
+    const card=document.createElement("div");card.className="event-card"+(event.done?" done":"");
+    const top=document.createElement("div");top.className="event-top";
+    const time=document.createElement("div");time.className="event-time";
+    time.textContent=event.time?(event.time+(event.endTime?" – "+event.endTime:"")):"ALL DAY";
+    const main=document.createElement("div");main.className="event-main";
+    const title=document.createElement("div");title.className="event-name";title.textContent=(event.done?"✓ ":"")+event.title;
+    const meta=document.createElement("div");meta.className="event-meta";
+    meta.textContent=[event.category,event.location].filter(Boolean).join(" · ");
+    main.append(title,meta);top.append(time,main);card.appendChild(top);
+    if(event.description){const desc=document.createElement("div");desc.className="event-description";desc.textContent=event.description;card.appendChild(desc);}
+    const actions=document.createElement("div");actions.className="event-actions";
+    const toggle=actionButton(event.done?"UNDONE":"DONE",()=>toggleDone(event.id));
+    const edit=actionButton("EDIT",()=>editEvent(event.id));
+    const del=actionButton("DELETE",()=>deleteEvent(event.id));del.classList.add("delete");
+    actions.append(toggle,edit,del);card.appendChild(actions);box.appendChild(card);
+  });
+}
+function actionButton(label,callback){const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",callback);return b;}
+function renderOutput(){
+  const list=sorted(events); let text="";
+  if(!list.length) text="No events created.";
+  list.forEach(event=>{
+    text+=event.date+" "+(event.time||"ALL DAY")+(event.endTime?"-"+event.endTime:"")+" | "+(event.done?"[x] ":"[ ] ")+event.title+" ["+event.category+"]";
+    if(event.location) text+=" @ "+event.location;
+    if(event.description) text+="\n  "+event.description.replace(/\n/g,"\n  ");
+    text+="\n";
+  });
+  $("output").textContent=text;
+}
+function resetForm(){
+  editingId=null;$("eventForm").reset();$("eventDate").value=selectedDate;
+  $("saveEventButton").textContent="+ SAVE EVENT";$("cancelEditButton").hidden=true;
+}
+function addEvent(data){
+  const event=normalizeEvent({...data,id:makeId(),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});
+  if(!event){log("A valid title and date are required.");return;}
+  events.push(event);selectedDate=event.date;viewDate=parseDate(event.date);save();resetForm();log("Added event: "+event.title);
+}
+function editEvent(id){
+  const event=events.find(item=>item.id===id);if(!event)return;
+  editingId=id;selectedDate=event.date;viewDate=parseDate(event.date);
+  $("eventTitle").value=event.title;$("eventDate").value=event.date;$("eventTime").value=event.time;
+  $("eventEndTime").value=event.endTime;$("eventCategory").value=event.category;
+  $("eventLocation").value=event.location;$("eventDescription").value=event.description;
+  $("saveEventButton").textContent="UPDATE EVENT";$("cancelEditButton").hidden=false;render();
+}
+function toggleDone(id){const event=events.find(item=>item.id===id);if(!event)return;event.done=!event.done;event.updatedAt=new Date().toISOString();save();}
+function deleteEvent(id){
+  const event=events.find(item=>item.id===id);if(!event)return;
+  if(!confirm('Delete "'+event.title+'"?'))return;
+  events=events.filter(item=>item.id!==id);if(editingId===id)resetForm();save();log("Deleted event: "+event.title);
+}
+$("eventForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const data={title:$("eventTitle").value,date:$("eventDate").value,time:$("eventTime").value,endTime:$("eventEndTime").value,category:$("eventCategory").value,location:$("eventLocation").value,description:$("eventDescription").value};
+  if(!data.title.trim()||!data.date){log("Title and date are required.");return;}
+  if(data.time&&data.endTime&&data.endTime<data.time){log("End time is earlier than start time.");return;}
+  if(editingId){
+    const event=events.find(item=>item.id===editingId);
+    if(event){Object.assign(event,data,{updatedAt:new Date().toISOString()});selectedDate=data.date;viewDate=parseDate(data.date);save();log("Updated event: "+event.title);}
+    resetForm();
+  }else addEvent(data);
+});
+$("cancelEditButton").addEventListener("click",resetForm);
+$("eventDate").addEventListener("change",()=>{if($("eventDate").value&&!editingId){selectedDate=$("eventDate").value;viewDate=parseDate(selectedDate);render();}});
+$("prevMonth").addEventListener("click",()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()-1,1);renderCalendar();});
+$("nextMonth").addEventListener("click",()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()+1,1);renderCalendar();});
+$("todayButton").addEventListener("click",()=>{selectedDate=dateKey(new Date());viewDate=new Date();resetForm();render();});
+function downloadFile(filename,content,type){
+  const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportJson(){downloadFile("calendar-backup.json",JSON.stringify({app:"CalendarTerminal",version:1,exportedAt:new Date().toISOString(),events},null,2),"application/json");log("Exported calendar-backup.json");}
+function escapeICS(value){return String(value||"").replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;");}
+function icsDate(event){
+  const date=event.date.replace(/-/g,"");
+  return event.time?date+"T"+event.time.replace(":","")+"00":date;
+}
+function exportICS(){
+  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Calendar Terminal//EN","CALSCALE:GREGORIAN"];
+  sorted(events).forEach(event=>{
+    lines.push("BEGIN:VEVENT","UID:"+escapeICS(event.id)+"@calendar-terminal","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,""),
+      (event.time?"DTSTART:"+icsDate(event):"DTSTART;VALUE=DATE:"+event.date.replace(/-/g,"")));
+    if(event.endTime&&event.time)lines.push("DTEND:"+event.date.replace(/-/g,"")+"T"+event.endTime.replace(":","")+"00");
+    lines.push("SUMMARY:"+escapeICS(event.title));
+    if(event.description)lines.push("DESCRIPTION:"+escapeICS(event.description));
+    if(event.location)lines.push("LOCATION:"+escapeICS(event.location));
+    lines.push("CATEGORIES:"+escapeICS(event.category),"END:VEVENT");
+  });
+  lines.push("END:VCALENDAR");downloadFile("calendar-events.ics",lines.join("\r\n"),"text/calendar;charset=utf-8");log("Exported calendar-events.ics");
+}
+function exportTxt(){downloadFile("calendar-events.txt",$("output").textContent,"text/plain;charset=utf-8");log("Exported calendar-events.txt");}
+function importJsonFile(file){
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(reader.result);const incoming=Array.isArray(data)?data:data.events;
+      if(!Array.isArray(incoming))throw new Error("JSON must contain an events array.");
+      const existing=new Set(events.map(event=>event.id));let added=0,skipped=0;
+      incoming.forEach(raw=>{
+        const event=normalizeEvent(raw);if(!event){skipped++;return;}
+        if(existing.has(event.id)){event.id=makeId();}
+        existing.add(event.id);events.push(event);added++;
+      });
+      save();log("Imported "+added+" event(s); skipped "+skipped+" invalid record(s).");
+    }catch(error){log("Import failed: "+error.message);}
+    $("importFile").value="";
+  };
+  reader.onerror=()=>log("Could not read import file.");
+  reader.readAsText(file);
+}
+$("importButton").addEventListener("click",()=>$("importFile").click());
+$("importFile").addEventListener("change",e=>{const file=e.target.files[0];if(file)importJsonFile(file);});
+$("exportJsonButton").addEventListener("click",exportJson);
+$("exportIcsButton").addEventListener("click",exportICS);
+$("exportTxtButton").addEventListener("click",exportTxt);
+$("downloadBackupButton").addEventListener("click",exportJson);
+$("copyButton").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText($("output").textContent);log("Agenda copied.");}
+  catch(error){log("Clipboard unavailable in this context.");}
+});
+$("clearAllButton").addEventListener("click",()=>{
+  if(!events.length){log("There are no events to clear.");return;}
+  if(!confirm("Delete ALL calendar events? Export a backup first if needed."))return;
+  events=[];resetForm();save();log("All events cleared.");
+});
+
+/* Terminal commands
+   add YYYY-MM-DD [HH:MM] TITLE
+   day YYYY-MM-DD | month YYYY-MM | search WORDS
+*/
+function runCommand(command){
+  const text=command.trim();if(!text)return;
+  let match;
+  if((match=text.match(/^add\s+(\d{4}-\d{2}-\d{2})\s+(?:(\d{2}:\d{2})\s+)?(.+)$/is))){
+    addEvent({date:match[1],time:match[2]||"",title:match[3].trim(),category:"Other",location:"",description:""});return;
+  }
+  if(/^today$/i.test(text)){selectedDate=dateKey(new Date());viewDate=new Date();resetForm();render();log("Showing today.");return;}
+  if((match=text.match(/^day\s+(\d{4}-\d{2}-\d{2})$/i))){
+    selectedDate=match[1];viewDate=parseDate(selectedDate);resetForm();render();log("Showing "+selectedDate);return;
+  }
+  if((match=text.match(/^month\s+(\d{4})-(\d{2})$/i))){
+    viewDate=new Date(Number(match[1]),Number(match[2])-1,1);renderCalendar();log("Showing "+match[1]+"-"+match[2]);return;
+  }
+  if((match=text.match(/^search\s+(.+)$/i))){
+    const q=match[1].toLowerCase();const found=sorted(events.filter(e=>(e.title+" "+e.description+" "+e.location+" "+e.category).toLowerCase().includes(q)));
+    log(found.length+" result(s) for: "+match[1]);
+    found.slice(0,30).forEach(e=>log(e.date+" "+(e.time||"ALL DAY")+" — "+e.title));return;
+  }
+  if(/^events$/i.test(text)){
+    const found=sorted(events);log(found.length+" total event(s).");
+    found.slice(0,30).forEach((e,i)=>log((i+1)+". "+e.date+" "+(e.time||"ALL DAY")+" — "+e.title));return;
+  }
+  if((match=text.match(/^done\s+(\d+)$/i))){
+    const list=eventsOn(selectedDate),event=list[Number(match[1])-1];if(!event){log("No event at that number for selected day.");return;}event.done=true;save();log("Completed: "+event.title);return;
+  }
+  if((match=text.match(/^undone\s+(\d+)$/i))){
+    const list=eventsOn(selectedDate),event=list[Number(match[1])-1];if(!event){log("No event at that number for selected day.");return;}event.done=false;save();log("Reopened: "+event.title);return;
+  }
+  if((match=text.match(/^delete\s+(\d+)$/i))){
+    const list=eventsOn(selectedDate),event=list[Number(match[1])-1];if(!event){log("No event at that number for selected day.");return;}deleteEvent(event.id);return;
+  }
+  if(/^export$/i.test(text)){exportJson();return;}
+  if(/^help$/i.test(text)){
+    ["add YYYY-MM-DD [HH:MM] TITLE","day YYYY-MM-DD | month YYYY-MM","today | events | search WORDS","done N | undone N | delete N (selected day)","export | help"].forEach(log);return;
+  }
+  log("Unknown command: "+text+". Type help.");
+}
+$("commandInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();const value=e.currentTarget.value;if(value.trim()){runCommand(value);e.currentTarget.value="";}}
+});
+load();
+resetForm();
+log("Calendar terminal ready.");
+log("Create an event or type: help");
+</script>
+</body>
+</html>
